@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: lang-id-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./feature_extractor:/app/feature_extractor:ro
+      - ./wav2vec2_model:/app/wav2vec2_model:ro
+      - ./language_classifier.pkl:/app/language_classifier.pkl:ro
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: lang-id-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend

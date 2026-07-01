@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System deps for librosa / soundfile
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libsndfile1 ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy model assets
+COPY feature_extractor ./feature_extractor
+COPY wav2vec2_model    ./wav2vec2_model
+COPY language_classifier.pkl .
+
+# Copy backend source
+COPY backend/ ./backend/
+
+WORKDIR /app/backend
+
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
